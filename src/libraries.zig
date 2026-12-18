@@ -1,4 +1,5 @@
 const std = @import("std");
+const config = @import("config.zig");
 const version = @import("version.zig");
 const http = @import("http.zig");
 const verify = @import("verify.zig");
@@ -46,7 +47,7 @@ pub fn download(io: std.Io, allocator: std.mem.Allocator, libs: []const version.
         const artifact = downloads.artifact orelse continue;
         const path = artifact.path orelse continue;
 
-        const dest = try std.fs.path.join(allocator, &.{ "libraries", path });
+        const dest = try std.fs.path.join(allocator, &.{ config.libraries, path });
         defer allocator.free(dest);
 
         if (std.fs.path.dirname(dest)) |parent| {

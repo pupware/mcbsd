@@ -1,4 +1,5 @@
 const std = @import("std");
+const config = @import("config.zig");
 const version = @import("version.zig");
 const http = @import("http.zig");
 const verify = @import("verify.zig");
@@ -17,10 +18,10 @@ pub fn parse(allocator: std.mem.Allocator, data: []const u8) !std.json.Parsed(In
 }
 
 pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIndex) !void {
-    const path = try std.fmt.allocPrint(allocator, "assets/indexes/{s}.json", .{index.id});
+    const path = try std.fmt.allocPrint(allocator, config.assets ++ "/indexes/{s}.json", .{index.id});
     defer allocator.free(path);
 
-    try std.Io.Dir.cwd().createDirPath(io, "assets/indexes");
+    try std.Io.Dir.cwd().createDirPath(io, config.assets ++ "/indexes");
     try http.download(io, allocator, index.url, path);
     if (!try verify.verify(io, path, index.size, index.sha1)) {
         return error.VerificationFailed;
@@ -43,7 +44,7 @@ pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIn
         const url = try std.fmt.allocPrint(allocator, "https://resources.download.minecraft.net/{s}/{s}", .{ prefix, asset.hash });
         defer allocator.free(url);
 
-        const dest = try std.fmt.allocPrint(allocator, "assets/objects/{s}/{s}", .{ prefix, asset.hash });
+        const dest = try std.fmt.allocPrint(allocator, config.assets ++ "/objects/{s}/{s}", .{ prefix, asset.hash });
         defer allocator.free(dest);
 
         if (std.fs.path.dirname(dest)) |parent| {

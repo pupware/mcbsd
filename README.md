@@ -37,6 +37,6 @@ Examples:
 ```
 
 ### Note
-Right now, you can't run Minecraft, due to it's the first version.
+This is the very first version. Tested on FreeBSD x86_64.
 
 mcbsd is an independent project and is not affiliated with Mojang or Microsoft.

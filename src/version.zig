@@ -44,6 +44,8 @@ pub const Version = struct {
     downloads: Downloads,
     libraries: []Library,
     assetIndex: AssetIndex,
+    mainClass: []const u8,
+    assets: []const u8,
 };
 
 pub fn parse(allocator: std.mem.Allocator, data: []const u8) !std.json.Parsed(Version) {

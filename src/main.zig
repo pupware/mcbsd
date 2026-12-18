@@ -7,6 +7,7 @@ const version = @import("version.zig");
 const assets = @import("assets.zig");
 const verify = @import("verify.zig");
 const libraries = @import("libraries.zig");
+const launch = @import("launch.zig");
 
 pub fn main(init: std.process.Init) !void {
     var args = init.minimal.args.iterate();
@@ -24,6 +25,9 @@ pub fn main(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, arg, "install")) {
         const query = args.next() orelse return error.NoVersionProvided;
         try install(init, out, query);
+    } else if (std.mem.eql(u8, arg, "launch")) {
+        const query = args.next() orelse return error.NoVersionProvided;
+        try run(init, query);
     }
 }
 
@@ -60,6 +64,7 @@ fn fetch(init: std.process.Init, out: *std.Io.Writer) !void {
 }
 
 fn install(init: std.process.Init, out: *std.Io.Writer, query: []const u8) !void {
+    try std.Io.Dir.cwd().createDirPath(init.io, config.root);
     const loaded = try loadManifest(init);
     defer loaded.deinit(init.gpa);
 
@@ -75,11 +80,25 @@ fn install(init: std.process.Init, out: *std.Io.Writer, query: []const u8) !void
     try out.print("{s}\n", .{client.sha1});
     try out.flush();
 
-    try http.download(init.io, init.gpa, client.url, "client.jar");
-    if (!try verify.verify(init.io, "client.jar", client.size, client.sha1)) {
+    try http.download(init.io, init.gpa, client.url, config.client);
+    if (!try verify.verify(init.io, config.client, client.size, client.sha1)) {
         return error.VerificationFailed;
     }
 
     try libraries.download(init.io, init.gpa, ver.value.libraries);
     try assets.download(init.io, init.gpa, ver.value.assetIndex);
+}
+
+fn run(init: std.process.Init, query: []const u8) !void {
+    const loaded = try loadManifest(init);
+    defer loaded.deinit(init.gpa);
+
+    const ver = manifest.find(loaded.parsed.value, query) orelse return error.VersionNotFound;
+    const data = try http.fetch(init.io, init.gpa, ver.url);
+    defer init.gpa.free(data);
+
+    const parsed = try version.parse(init.gpa, data);
+    defer parsed.deinit();
+
+    try launch.run(init, parsed.value);
 }
