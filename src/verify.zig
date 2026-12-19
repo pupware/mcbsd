@@ -10,7 +10,6 @@ pub fn size(io: std.Io, path: []const u8, expected_size: u64) !bool {
 pub fn sha1(io: std.Io, path: []const u8, expected_sha1: []const u8) !bool {
     const file = try std.Io.Dir.cwd().openFile(io, path, .{});
     defer file.close(io);
-
     var reader_buffer: [8192]u8 = undefined;
     var buffer: [8192]u8 = undefined;
     var file_reader = file.reader(io, &reader_buffer);
@@ -28,7 +27,6 @@ pub fn sha1(io: std.Io, path: []const u8, expected_sha1: []const u8) !bool {
 
     var digest: [20]u8 = undefined;
     hasher.final(&digest);
-
     const hex = std.fmt.bytesToHex(digest, .lower);
     return std.mem.eql(u8, &hex, expected_sha1);
 }

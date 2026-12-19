@@ -19,7 +19,6 @@ pub const Manifest = struct {
 pub fn parse(allocator: std.mem.Allocator, data: []const u8) !std.json.Parsed(Manifest) {
     return std.json.parseFromSlice(Manifest, allocator, data, .{ .ignore_unknown_fields = true });
 }
-
 pub fn find(manifest: Manifest, id: []const u8) ?Version {
     for (manifest.versions) |version| {
         if (std.mem.eql(u8, version.id, id)) return version;

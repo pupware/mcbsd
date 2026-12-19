@@ -16,7 +16,6 @@ pub const Index = struct {
 pub fn parse(allocator: std.mem.Allocator, data: []const u8) !std.json.Parsed(Index) {
     return std.json.parseFromSlice(Index, allocator, data, .{ .ignore_unknown_fields = true });
 }
-
 pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIndex) !void {
     const path = try std.fmt.allocPrint(allocator, config.assets ++ "/indexes/{s}.json", .{index.id});
     defer allocator.free(path);
@@ -26,7 +25,6 @@ pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIn
     if (!try verify.verify(io, path, index.size, index.sha1)) {
         return error.VerificationFailed;
     }
-
     const data = try std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .unlimited);
     defer allocator.free(data);
 
@@ -40,7 +38,6 @@ pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIn
 
         // 2 first symbols of sha1 hash
         const prefix = asset.hash[0..2];
-
         const url = try std.fmt.allocPrint(allocator, "https://resources.download.minecraft.net/{s}/{s}", .{ prefix, asset.hash });
         defer allocator.free(url);
 
@@ -52,7 +49,6 @@ pub fn download(io: std.Io, allocator: std.mem.Allocator, index: version.AssetIn
         }
 
         try http.download(io, allocator, url, dest);
-
         if (!try verify.verify(io, dest, asset.size, asset.hash)) {
             return error.VerificationFailed;
         }

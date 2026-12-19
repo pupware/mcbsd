@@ -3,17 +3,16 @@ const config = @import("config.zig");
 const version = @import("version.zig");
 const libraries = @import("libraries.zig");
 
-pub fn classpath(allocator: std.mem.Allocator, libs: []const version.Library) ![]u8 {
+pub fn classpath(allocator: std.mem.Allocator, client: []const u8, libs: []const version.Library) ![]u8 {
     var writer = std.Io.Writer.Allocating.init(allocator);
     defer writer.deinit();
 
-    try writer.writer.writeAll(config.client);
+    try writer.writer.writeAll(client);
 
     for (libs) |lib| {
         if (!libraries.allowed(lib)) {
             continue;
         }
-
         const downloads = lib.downloads orelse continue;
         const artifact = downloads.artifact orelse continue;
         const path = artifact.path orelse continue;
@@ -26,9 +25,12 @@ pub fn classpath(allocator: std.mem.Allocator, libs: []const version.Library) ![
 }
 
 pub fn run(init: std.process.Init, ver: version.Version) !void {
-    const cp = try classpath(init.gpa, ver.libraries);
+    const client = try version.path(init.gpa, ver.id, "jar");
+    defer init.gpa.free(client);
+    const file = try std.Io.Dir.cwd().openFile(init.io, client, .{});
+    file.close(init.io);
+    const cp = try classpath(init.gpa, client, ver.libraries);
     defer init.gpa.free(cp);
-
     const argv = [_][]const u8{
         config.java,
 
@@ -36,16 +38,15 @@ pub fn run(init: std.process.Init, ver: version.Version) !void {
         "-Xmx4G",
 
         "-Djava.library.path=" ++
-            config.lwjgl.natives ++ ":/usr/local/lib",
+            config.lwjgl.natives ++ ":" ++ config.prefix ++ "/lib",
 
         "-Dorg.lwjgl.librarypath=" ++
-            config.lwjgl.natives ++ ":/usr/local/lib",
+            config.lwjgl.natives ++ ":" ++ config.prefix ++ "/lib",
 
         "-cp",
         cp,
 
         ver.mainClass,
-
         "--username",
         "Player",
         "--version",
@@ -63,7 +64,6 @@ pub fn run(init: std.process.Init, ver: version.Version) !void {
         "--versionType",
         "mcbsd",
     };
-
     var child = try std.process.spawn(init.io, .{
         .argv = &argv,
         .stdin = .inherit,

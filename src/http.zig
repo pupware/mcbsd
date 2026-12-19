@@ -9,7 +9,6 @@ fn requireHttps(url: []const u8) !void {
 fn request(io: std.Io, allocator: std.mem.Allocator, url: []const u8, writer: *std.Io.Writer) !void {
     var client = std.http.Client{ .allocator = allocator, .io = io };
     defer client.deinit();
-
     const response = try client.fetch(.{
         .location = .{ .url = url },
         .response_writer = writer,
@@ -26,7 +25,6 @@ pub fn fetch(io: std.Io, allocator: std.mem.Allocator, url: []const u8) ![]u8 {
     try request(io, allocator, url, &writer.writer);
     return writer.toOwnedSlice();
 }
-
 pub fn download(io: std.Io, allocator: std.mem.Allocator, url: []const u8, path: []const u8) !void {
     try requireHttps(url);
 
