@@ -29,6 +29,7 @@ Commands:
         fetch           List available Minecraft versions
         install         Download Minecraft and its resources
         launch          Run Minecraft
+        config          Show configuration file contents
         help            Show this help message
 
 Examples:
@@ -36,7 +37,11 @@ Examples:
         mcbsd install 1.21.11
 ```
 
-### Note
-This is the very first version. Tested on FreeBSD x86_64.
+### Screenshot
+Minecraft 1.21.11 running natively on FreeBSD.
+![FreeBSD gameplay](images/freebsd.png)
+
+### Status
+Experimental
 
 mcbsd is an independent project and is not affiliated with Mojang or Microsoft.
