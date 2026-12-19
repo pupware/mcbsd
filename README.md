@@ -38,7 +38,7 @@ Examples:
 ```
 
 ### Screenshot
-Minecraft 1.21.11 running natively on FreeBSD
+Minecraft 1.21.11 running natively on FreeBSD:
 ![FreeBSD gameplay](images/freebsd.png)
 
 ### Status
