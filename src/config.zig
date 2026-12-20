@@ -22,8 +22,8 @@ pub const lwjgl = struct {
 };
 
 pub const java = switch (builtin.os.tag) {
-    .freebsd => prefix ++ "/openjdk21/bin/java",
-    .openbsd => prefix ++ "/jdk-21/bin/java",
-    .netbsd => prefix ++ "/java/openjdk21/bin/java",
+    .freebsd => prefix ++ "/openjdk25/bin/java",
+    .openbsd => prefix ++ "/jdk-25/bin/java",
+    .netbsd => prefix ++ "/java/openjdk25/bin/java",
     else => "java",
 };
