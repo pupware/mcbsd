@@ -1,12 +1,15 @@
 const builtin = @import("builtin");
 
+// links
 pub const manifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 pub const objects = "https://resources.download.minecraft.net/";
 pub const profile = "https://api.minecraftservices.com/minecraft/profile";
+// paths
 pub const root = "minecraft";
 pub const versions = root ++ "/versions";
 pub const libraries = root ++ "/libraries";
 pub const assets = root ++ "/assets";
+// system configuration
 pub const os = @tagName(builtin.os.tag);
 pub const arch = @tagName(builtin.cpu.arch);
 pub const prefix = if (builtin.os.tag == .netbsd) "/usr/pkg" else "/usr/local";
