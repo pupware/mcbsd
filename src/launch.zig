@@ -35,7 +35,7 @@ pub fn run(init: std.process.Init, ver: version.Version) !void {
         config.java,
 
         "-Xms512M",
-        "-Xmx4G",
+        std.fmt.comptimePrint("-Xmx{d}M", .{config.memory}),
 
         "-Djava.library.path=" ++
             config.lwjgl.natives ++ ":" ++ config.prefix ++ "/lib",

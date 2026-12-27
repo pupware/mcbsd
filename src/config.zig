@@ -4,6 +4,9 @@ const builtin = @import("builtin");
 pub const manifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 pub const objects = "https://resources.download.minecraft.net/";
 pub const profile = "https://api.minecraftservices.com/minecraft/profile";
+// game configuration
+pub const username = "Player";
+pub const memory = 4096;
 // paths
 pub const root = "minecraft";
 pub const versions = root ++ "/versions";
